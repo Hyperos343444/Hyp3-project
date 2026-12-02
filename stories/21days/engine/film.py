@@ -80,9 +80,10 @@ def card_scene(title, sub=None, dur=3.0, music=None, small=None):
 
 # ============================================================ compile
 class Film:
-    def __init__(self, scenes, name):
+    def __init__(self, scenes, name, narrator=None):
         self.scenes = scenes
         self.name = name
+        self.narrator = narrator or NARRATOR_VOICE
 
     # -------------------------------------------------- tts
     def prepare_tts(self):
@@ -94,7 +95,7 @@ class Film:
         self.tts = A.tts_batch(items)
 
     def voice(self, who):
-        return NARRATOR_VOICE if who == 'narrator' else CHARS[who]['voice']
+        return self.narrator if who == 'narrator' else CHARS[who]['voice']
 
     # -------------------------------------------------- compile
     def compile(self):
@@ -278,6 +279,8 @@ class Film:
                     self.sfx.append((at, sp[0], sp[1] if len(sp) > 1 else 1.0))
                 elif cid == 'event':
                     sc.events.append((at,) + tuple(sp))
+                elif cid == 'prop':
+                    sc.events.append((at, 'prop', sp[0], sp[1]))
                 else:
                     self._actor_act(sc, cid, at, sp)
 
@@ -441,6 +444,9 @@ class Film:
             cid = spec[1]
             z = spec[2] if len(spec) > 2 else 4.6
             st = self.state(sc, cid, t)
+            if CHARS[cid].get('kind') == 'cat':
+                k = CHARS[cid]['scale'] * depth_scale(st['d'])
+                return (st['x'] + st['facing'] * 20 * k, st['d'] * DEPTH_Y - 40 * k, z)
             ds = depth_scale(st['d'])
             J = F.skeleton(st['pose'], CHARS[cid]['scale'])
             hx = st['x'] + st['facing'] * J['head'][0] * ds
@@ -582,7 +588,7 @@ class Film:
         ctx.translate(-cx, -cy)
         camv = (cx, cy, z)
         kw = dict(sc.bg_kw)
-        if sc.bg in ('field', 'goal_front', 'bleachers', 'corridor', 'office', 'canteen'):
+        if sc.bg not in ('black',):
             kw.setdefault('tod', sc.tod)
         # net shake
         shake = 0.0
@@ -594,6 +600,7 @@ class Film:
         S.BG[sc.bg](ctx, camv, t, **kw)
         if sc.bg == 'field' and shake:
             S.goal_side(ctx, 4000, -1, shake=shake)
+        self._cur_scene = sc
         for pr in sc.props:
             self.draw_prop(ctx, pr, t)
         # actors & ball sorted by depth
@@ -648,6 +655,15 @@ class Film:
             ctx.paint()
 
     def draw_actor(self, ctx, sc, cid, st, t):
+        ch = CHARS[cid]
+        if ch.get('kind') == 'cat':
+            expr = 'neutral'
+            for (tt, e) in sc.exprs[cid]:
+                if tt <= t:
+                    expr = e
+            F.draw_cat(ctx, st['x'], st['d'] * DEPTH_Y, depth_scale(st['d']) * ch['scale'], st['facing'], t,
+                       st.get('pose_name') in ('walk', 'run', 'jog'), ch['cat_color'], expr, hash(cid) % 7)
+            return
         pose = dict(st['pose'])
         # idle breathing / life
         ph = hash(cid) % 100 / 10.0
@@ -698,6 +714,14 @@ class Film:
 
     def draw_prop(self, ctx, pr, t):
         kind = pr[0]
+        if kind == 'state':
+            # ('state', key, fn(ctx, t, value), default)
+            val = pr[3]
+            for ev in self._cur_scene.events:
+                if ev[1] == 'prop' and ev[2] == pr[1] and ev[0] <= t:
+                    val = ev[3]
+            pr[2](ctx, t, val)
+            return
         if kind == 'text':
             _, x, y, parts, size, sc_ = pr[:6]
             surf = T.text_surface(parts, size=size, outline=0, maxw=pr[6] if len(pr) > 6 else 2000)

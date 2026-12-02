@@ -241,7 +241,23 @@ def sfx_bell():
     return out * 0.25
 
 
-SFX = dict(kick=sfx_kick, bounce=sfx_bounce, net=sfx_net, whistle=sfx_whistle,
+def sfx_meow(pitch=1.0, dur=0.7):
+    t = t_(dur)
+    u = t / dur
+    f0 = (560 + 380 * np.sin(np.pi * np.clip(u * 1.3, 0, 1)) - 120 * u) * pitch
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    v = sum(np.sin(ph * k) / k * (1.0 if k < 4 else 0.4) for k in range(1, 8))
+    form = bp_fast(v.astype(np.float32), 500 * pitch, 3500 * pitch)
+    env = np.sin(np.pi * u) ** 0.6
+    return form * env * 0.5
+
+
+def sfx_hiss():
+    t = t_(0.8)
+    return bp_fast(noise(0.8), 2500, 9000) * np.minimum(1, t * 20) * np.exp(-t * 2.5) * 0.4
+
+
+SFX = dict(meow=sfx_meow, kitten=lambda: sfx_meow(1.7, 0.35), hiss=sfx_hiss,kick=sfx_kick, bounce=sfx_bounce, net=sfx_net, whistle=sfx_whistle,
            whistle_short=lambda: sfx_whistle(0.35, False), thud=sfx_thud, cheer=sfx_cheer,
            paper=sfx_paper, door=sfx_door, whoosh=sfx_whoosh, heartbeat=sfx_heartbeat,
            laugh=sfx_laugh_bg, chalk=sfx_chalk, bell=sfx_bell, pencil=sfx_pencil)
@@ -268,6 +284,11 @@ def ambience(kind, dur):
              (np.sin(2 * np.pi * 0.9 * t) > -0.2) * 0.025
         out += cr * (0.5 if kind == 'field_evening' else 1.0)
         out += lp_fast(pink(dur), 300) * 0.12
+    if kind == 'classroom':
+        out += lp_fast(pink(dur), 250) * 0.10
+        out += bp_fast(pink(dur), 300, 2000) * 0.03
+        for k in range(int(dur * 0.4)):
+            out += _bird(RNG.random() * (dur - 1), n) * 0.5
     if kind == 'indoor':
         out += lp_fast(pink(dur), 250) * 0.10
         out += bp_fast(pink(dur), 300, 2000) * 0.03
@@ -382,6 +403,7 @@ MOODS = {
     'sad': (62, [('A', 'min'), ('F', 'maj'), ('C', 'maj'), ('E', 'min')], 'piano_sparse'),
     'hope': (84, [('C', 'maj'), ('G', 'maj'), ('A', 'min'), ('F', 'maj')], 'hope'),
     'drive': (104, [('G', 'maj'), ('D', 'maj'), ('E', 'min'), ('C', 'maj')], 'drive'),
+    'sneaky': (100, [('A', 'min'), ('E', 'min'), ('F', 'maj'), ('E', 'maj')], 'plucky'),
     'title': (70, [('A', 'min'), ('F', 'maj'), ('C', 'maj'), ('G', 'maj')], 'title'),
 }
 

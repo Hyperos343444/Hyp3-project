@@ -401,12 +401,112 @@ def bleachers(ctx, cam, t, tod='evening'):
     ctx.stroke()
 
 
+def classroom(ctx, cam, t, tod='morning', window_open=True):
+    rect(ctx, -5000, -1200, 10000, 1200, hexc('#f3ead2'))
+    rect(ctx, -5000, -130, 10000, 130, hexc('#d9c9a4'))
+    rect(ctx, -5000, -138, 10000, 10, hexc('#9b7a52'))
+    # blackboard
+    rect(ctx, -980, -600, 1100, 360, hexc('#5b4630'))
+    rect(ctx, -960, -585, 1060, 330, hexc('#2f5640'))
+    rect(ctx, -980, -248, 1100, 14, hexc('#7b6040'))
+    for k, (bx, by, bw) in enumerate([(-900, -540, 420), (-900, -490, 300), (-400, -420, 380)]):
+        ctx.set_source_rgba(1, 1, 1, 0.22); ctx.set_line_width(4)
+        ctx.move_to(bx, by); ctx.line_to(bx + bw, by + (k % 2) * 4); ctx.stroke()
+    # clock
+    ctx.set_source_rgba(1, 1, 1, 1); ctx.arc(300, -560, 40, 0, 2 * math.pi); ctx.fill_preserve()
+    ctx.set_source_rgba(0.2, 0.2, 0.2, 1); ctx.set_line_width(5); ctx.stroke()
+    ctx.move_to(300, -560); ctx.line_to(300, -588); ctx.move_to(300, -560); ctx.line_to(320, -555); ctx.stroke()
+    # door (left)
+    rect(ctx, -1720, -560, 230, 560, hexc('#8a5f3a'))
+    rect(ctx, -1700, -540, 190, 230, hexc('#9fcbe6'))
+    ctx.set_source_rgba(0.9, 0.8, 0.3, 1); ctx.arc(-1530, -270, 9, 0, 2 * math.pi); ctx.fill()
+    # windows (right)
+    for wx in (620, 1180):
+        g = cairo.LinearGradient(0, -620, 0, -260)
+        g.add_color_stop_rgba(0, *hexc('#8cc4ee')); g.add_color_stop_rgba(1, *hexc('#dff0d0'))
+        ctx.set_source(g); ctx.rectangle(wx, -620, 440, 360); ctx.fill()
+        rect(ctx, wx, -340, 440, 80, hexc('#7fb36a'))
+        ctx.set_source_rgba(0.28, 0.5, 0.3, 1)
+        for k in range(4):
+            ctx.arc(wx + 50 + k * 110, -350, 45, 0, 2 * math.pi); ctx.fill()
+        ctx.set_source_rgba(*hexc('#6a5038')); ctx.set_line_width(12)
+        ctx.rectangle(wx, -620, 440, 360); ctx.stroke()
+        if window_open and wx == 620:
+            # open pane swung inward
+            ctx.set_source_rgba(0.75, 0.88, 0.95, 0.55)
+            ctx.move_to(wx + 220, -620); ctx.line_to(wx + 330, -600); ctx.line_to(wx + 330, -280); ctx.line_to(wx + 220, -260)
+            ctx.close_path(); ctx.fill_preserve()
+            ctx.set_source_rgba(*hexc('#6a5038')); ctx.set_line_width(6); ctx.stroke()
+        else:
+            ctx.set_source_rgba(*hexc('#6a5038')); ctx.set_line_width(8)
+            ctx.move_to(wx + 220, -620); ctx.line_to(wx + 220, -260); ctx.stroke()
+        rect(ctx, wx - 20, -262, 480, 16, hexc('#c8b48e'))
+        # curtain
+        sway = math.sin(t * 1.3 + wx) * 10 if (window_open and wx == 620) else 0
+        ctx.set_source_rgba(*hexc('#e9b04a'))
+        ctx.move_to(wx - 30, -650); ctx.line_to(wx + 60, -650)
+        ctx.curve_to(wx + 40 + sway, -480, wx + 70 + sway, -380, wx + 40 + sway * 1.5, -250)
+        ctx.line_to(wx - 30, -250); ctx.close_path(); ctx.fill()
+    rect(ctx, -5000, 0, 10000, 1500, hexc('#b99c74'))
+    ctx.set_source_rgba(0, 0, 0, 0.06); ctx.set_line_width(2)
+    for i in range(-50, 50):
+        ctx.move_to(i * 120, 0); ctx.line_to(i * 170, 700)
+    ctx.stroke()
+    # back row desks
+    for dx in (-1150, -650, -150, 350, 880, 1400):
+        desk(ctx, dx, -0.9)
+
+
+def desk(ctx, x, d):
+    y = d * 55
+    rect(ctx, x - 70, y - 82, 140, 12, hexc('#c08a50'))
+    rect(ctx, x - 62, y - 70, 8, 70, hexc('#5a5a5a'))
+    rect(ctx, x + 54, y - 70, 8, 70, hexc('#5a5a5a'))
+    rect(ctx, x - 58, y - 70, 116, 26, hexc('#a77442'))
+
+
+def backyard(ctx, cam, t, tod='evening'):
+    sky(ctx, tod, t)
+    with_parallax(ctx, cam, 0.35, lambda c: _school_far(c, tod))
+    # gym wall
+    rect(ctx, -4000, -760, 8000, 620, hexc('#c9b9a0'))
+    for i in range(-60, 60):
+        rect(ctx, i * 70, -760, 3, 620, (0, 0, 0, 0.06))
+    rect(ctx, -4000, -790, 8000, 40, hexc('#8a5a4a'))
+    # high windows of gym
+    for wx in range(-3600, 3600, 600):
+        rect(ctx, wx, -700, 260, 90, hexc('#5c6f86'))
+    # pipes & bin
+    rect(ctx, -900, -760, 18, 620, hexc('#7d7d84'))
+    rect(ctx, 1500, -260, 140, 120, hexc('#3f6a4a'))
+    rect(ctx, 1490, -270, 160, 16, hexc('#2f5039'))
+    # ground
+    rect(ctx, -4000, -140, 8000, 3000, hexc(TOD[tod][2]))
+    rect(ctx, -4000, -150, 8000, 14, hexc('#9b9488'))
+    rnd = random.Random(11)
+    for i in range(60):
+        x = -3000 + rnd.random() * 6000
+        ctx.set_source_rgba(0.2, 0.42, 0.22, 0.9)
+        ctx.arc(x, -140, 40 + rnd.random() * 50, math.pi, 2 * math.pi); ctx.fill()
+    # cardboard box (back part)
+    rect(ctx, 520, -95, 210, 95, hexc('#a77a48'))
+    ctx.set_source_rgba(*hexc('#8a6238'))
+    ctx.move_to(520, -95); ctx.line_to(470, -135); ctx.line_to(560, -120); ctx.close_path(); ctx.fill()
+    ctx.move_to(730, -95); ctx.line_to(790, -130); ctx.line_to(700, -118); ctx.close_path(); ctx.fill()
+
+
+def backyard_fg(ctx, cam, t):
+    rect(ctx, 510, -48, 230, 52, hexc('#c4925a'))
+    ctx.set_source_rgba(0.3, 0.2, 0.1, 0.6); ctx.set_line_width(2)
+    ctx.move_to(520, -40); ctx.line_to(730, -40); ctx.stroke()
+
+
 def black(ctx, cam, t, **k):
     ctx.save(); ctx.identity_matrix()
     ctx.set_source_rgb(0, 0, 0); ctx.paint()
     ctx.restore()
 
 
-BG = dict(field=field, goal_front=goal_front, corridor=corridor, office=office, canteen=canteen,
+BG = dict(classroom=classroom, backyard=backyard, field=field, goal_front=goal_front, corridor=corridor, office=office, canteen=canteen,
           bleachers=bleachers, black=black)
-FG = dict(office=office_fg, canteen=canteen_fg)
+FG = dict(office=office_fg, canteen=canteen_fg, backyard=backyard_fg)

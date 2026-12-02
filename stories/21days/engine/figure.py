@@ -47,6 +47,12 @@ POSES = {
     'hold_ball': P(shL=60, elL=55, shR=65, elR=50, head=10),
     'bow': P(lean=40, head=10, shL=5, elL=5, shR=0, elR=5),
     'nod': P(head=14),
+    'hold_box': P(shL=55, elL=50, shR=60, elR=45, head=8),
+    'magnify': P(shR=70, elR=70, shL=10, elL=20, head=4, lean=8),
+    'broom': P(shR=40, elR=40, shL=55, elL=30, lean=6),
+    'cry': P(lean=12, shL=40, elL=135, shR=45, elR=130, head=22),
+    'kneel': P(lean=10, hipL=12, kneeL=100, hipR=75, kneeR=78, shL=30, elL=20, shR=38, elR=15, head=24),
+    'shy': P(shL=20, elL=95, shR=25, elR=100, head=15),
 }
 
 
@@ -227,7 +233,8 @@ def draw_figure(ctx, cid, x, y, scale, facing, pose, expr='neutral', mouth=0.0, 
             _line(ctx, [hip, knee, foot], limb_w, _darken(col, shade))
             # shorts
             mx = (hip[0] + (knee[0] - hip[0]) * 0.55, hip[1] + (knee[1] - hip[1]) * 0.55)
-            _line(ctx, [hip, mx], limb_w * 2.3, _darken(pants, shade))
+            if not ch.get('skirt'):
+                _line(ctx, [hip, mx], limb_w * 2.3, _darken(pants, shade))
             # socks
             sk = (knee[0] + (foot[0] - knee[0]) * 0.55, knee[1] + (foot[1] - knee[1]) * 0.55)
             sock = hexc(ch['shirt']) if outfit != 'match' else hexc(ch['color'])
@@ -288,6 +295,14 @@ def draw_figure(ctx, cid, x, y, scale, facing, pose, expr='neutral', mouth=0.0, 
     ctx.set_source_rgba(0, 0, 0, 0.25)
     ctx.set_line_width(1.5)
     ctx.stroke()
+    if ch.get('skirt'):
+        sk = hexc(ch['skirt'])
+        ctx.set_source_rgba(*sk)
+        ctx.move_to(hip[0] + nx * tw * 0.95 + dx / L * 4, hip[1] + ny * tw * 0.95 + dy / L * 4)
+        ctx.line_to(hip[0] - nx * tw * 0.95 + dx / L * 4, hip[1] - ny * tw * 0.95 + dy / L * 4)
+        ctx.line_to(hip[0] - nx * tw * 1.5 - dx / L * 30 * sc, hip[1] - ny * tw * 1.5 - dy / L * 30 * sc)
+        ctx.line_to(hip[0] + nx * tw * 1.5 - dx / L * 30 * sc, hip[1] + ny * tw * 1.5 - dy / L * 30 * sc)
+        ctx.close_path(); ctx.fill()
     if outfit == 'match':
         # colour stripe + number in personal colour
         col = hexc(ch['color'])
@@ -309,6 +324,17 @@ def draw_figure(ctx, cid, x, y, scale, facing, pose, expr='neutral', mouth=0.0, 
     # neck
     _line(ctx, [sh, J['neck']], limb_w * 0.9, SKIN)
     leg('R', 1.0)
+    if extra == 'hold_box':
+        hd = ((J['handL'][0] + J['handR'][0]) / 2, (J['handL'][1] + J['handR'][1]) / 2)
+        ctx.set_source_rgba(*hexc('#ff7eb0')); ctx.rectangle(hd[0] - 6, hd[1] - 14, 26, 14); ctx.fill()
+        ctx.set_source_rgba(*hexc('#e0558e')); ctx.rectangle(hd[0] - 7, hd[1] - 17, 28, 5); ctx.fill()
+    if extra == 'broom':
+        hd = J['handR']
+        ctx.set_source_rgba(*hexc('#a87b4f')); ctx.set_line_width(3.5)
+        ctx.move_to(hd[0] - 20, hd[1] - 30); ctx.line_to(hd[0] + 22, hd[1] + 70); ctx.stroke()
+        ctx.set_source_rgba(*hexc('#d8b45a'))
+        ctx.move_to(hd[0] + 14, hd[1] + 62); ctx.line_to(hd[0] + 38, hd[1] + 64)
+        ctx.line_to(hd[0] + 46, hd[1] + 92); ctx.line_to(hd[0] + 10, hd[1] + 92); ctx.close_path(); ctx.fill()
     if extra in ('hold_paper', 'clipboard'):
         hd = J['handR'] if extra == 'clipboard' else ((J['handL'][0] + J['handR'][0]) / 2, (J['handL'][1] + J['handR'][1]) / 2)
         ctx.save(); ctx.translate(hd[0] + 4, hd[1] - 4); ctx.rotate(-0.25 if extra == 'clipboard' else -0.6)
@@ -317,6 +343,13 @@ def draw_figure(ctx, cid, x, y, scale, facing, pose, expr='neutral', mouth=0.0, 
         ctx.set_source_rgba(1, 1, 1, 0.95); ctx.rectangle(-2, -15, 14, 20); ctx.fill()
         ctx.restore()
     arm('R', 1.0)
+    if extra == 'magnify':
+        hd = J['handR']
+        ctx.set_source_rgba(*hexc('#c99a4a')); ctx.set_line_width(3)
+        ctx.move_to(hd[0], hd[1]); ctx.line_to(hd[0] + 9, hd[1] - 9); ctx.stroke()
+        ctx.arc(hd[0] + 16, hd[1] - 16, 10, 0, 2 * math.pi)
+        ctx.set_source_rgba(0.6, 0.8, 1, 0.35); ctx.fill_preserve()
+        ctx.set_source_rgba(*hexc('#c99a4a')); ctx.set_line_width(2.6); ctx.stroke()
     draw_head(ctx, ch, J['head'], J['head_ang'], sc, expr, mouth, blink, look)
     ctx.restore()
     return J
@@ -331,6 +364,21 @@ def draw_head(ctx, ch, c, ang, sc, expr, mouth, blink, look):
     hair = ch['hair']
     hc = hexc('#1b1820')
     # back hair volume
+    if hair in ('long', 'ponytail', 'bun'):
+        ctx.set_source_rgba(*hc)
+        if hair == 'long':
+            ctx.move_to(-r * 0.2, -r * 1.0)
+            ctx.curve_to(-r * 1.5, -r * 0.9, -r * 1.5, r * 1.2, -r * 1.1, r * 1.6)
+            ctx.line_to(-r * 0.1, r * 1.1); ctx.close_path(); ctx.fill()
+        elif hair == 'ponytail':
+            ctx.move_to(-r * 0.8, -r * 0.6)
+            ctx.curve_to(-r * 2.0, -r * 0.6, -r * 1.9, r * 0.8, -r * 1.5, r * 1.3)
+            ctx.curve_to(-r * 1.4, r * 0.5, -r * 1.2, -r * 0.2, -r * 0.6, -r * 0.2)
+            ctx.close_path(); ctx.fill()
+            ctx.set_source_rgba(*hexc('#ff6fa0')); ctx.arc(-r * 0.95, -r * 0.45, r * 0.18, 0, 2 * math.pi); ctx.fill()
+            ctx.set_source_rgba(*hc)
+        else:
+            ctx.arc(-r * 0.75, -r * 0.85, r * 0.45, 0, 2 * math.pi); ctx.fill()
     if hair == 'fluffy':
         ctx.set_source_rgba(*hc)
         for (hx, hy, rr) in [(-10, -10, 10), (-2, -15, 10), (8, -13, 9), (-14, -1, 8), (13, -6, 7)]:
@@ -393,6 +441,14 @@ def draw_head(ctx, ch, c, ang, sc, expr, mouth, blink, look):
         ctx.line_to(r * 0.85, -r * 0.72); ctx.close_path(); ctx.fill()
         ctx.set_source_rgba(*hexc('#9b2c2c'))
         ctx.rectangle(-r * 0.83, -r * 1.02, r * 1.66, r * 0.26); ctx.fill()
+    elif hair in ('long', 'ponytail', 'bun'):
+        ctx.arc(0, -1 * sc, r * 1.05, math.pi * 0.92, math.pi * 2.02)
+        ctx.curve_to(r * 1.0, -r * 0.2, r * 0.5, -r * 0.6, r * 0.2, -r * 0.5)
+        ctx.curve_to(-r * 0.2, -r * 0.4, -r * 0.6, -r * 0.2, -r * 0.95, r * 0.1)
+        ctx.close_path(); ctx.fill()
+    elif hair == 'bald':
+        ctx.set_source_rgba(0.75, 0.75, 0.78, 1)
+        ctx.arc(-r * 0.55, -r * 0.1, r * 0.42, math.pi * 0.6, math.pi * 1.5); ctx.fill()
     elif hair == 'cap':
         ctx.set_source_rgba(*hexc('#c23a2a'))
         ctx.arc(0, -7 * sc, r * 0.98, math.pi * 1.0, math.pi * 2.0)
@@ -441,7 +497,7 @@ def draw_face(ctx, ch, r, sc, expr, mouth, blink, look):
     by = ey - 5.2 * sc
     brow = {
         'angry': ((-2.5, 2.2), (-2.6, 2.4)), 'determined': ((-1.2, 1.2), (-1.0, 1.0)),
-        'sad': ((1.5, -1.8), (2.0, -1.2)), 'worried': ((1.8, -2.2), (2.4, -1.4)),
+        'sad': ((1.5, -1.8), (2.0, -1.2)), 'cry': ((1.8, -2.2), (2.4, -1.4)), 'worried': ((1.8, -2.2), (2.4, -1.4)),
         'scared': ((2.0, -2.6), (2.6, -1.8)), 'surprised': ((-1.8, -1.8), (-1.8, -1.8)),
     }.get(expr, ((0, 0), (0, 0)))
     for ex, (a, b) in zip((ex1, ex2), brow):
@@ -477,7 +533,7 @@ def draw_face(ctx, ch, r, sc, expr, mouth, blink, look):
     else:
         if expr in ('happy', 'smile'):
             ctx.arc(mx, my - 2.5 * sc, 4.2 * sc, 0.25 * math.pi, 0.8 * math.pi); ctx.stroke()
-        elif expr in ('sad', 'worried'):
+        elif expr in ('sad', 'worried', 'cry'):
             ctx.arc(mx, my + 3.4 * sc, 3.6 * sc, 1.25 * math.pi, 1.78 * math.pi); ctx.stroke()
         elif expr == 'angry':
             ctx.move_to(mx - 3.5 * sc, my + 0.8 * sc); ctx.line_to(mx + 3.5 * sc, my - 0.3 * sc); ctx.stroke()
@@ -485,6 +541,12 @@ def draw_face(ctx, ch, r, sc, expr, mouth, blink, look):
             ctx.move_to(mx - 3 * sc, my); ctx.curve_to(mx, my + 1 * sc, mx + 3 * sc, my, mx + 4 * sc, my - 2.5 * sc); ctx.stroke()
         else:
             ctx.move_to(mx - 2.8 * sc, my); ctx.line_to(mx + 2.8 * sc, my); ctx.stroke()
+    if expr == 'cry':
+        ctx.set_source_rgba(0.45, 0.75, 1.0, 0.95)
+        for ex in (ex1, ex2):
+            ctx.move_to(ex - 1.2 * sc, ey + 2 * sc)
+            ctx.curve_to(ex - 2.5 * sc, ey + 8 * sc, ex + 1.5 * sc, ey + 10 * sc, ex + 1.2 * sc, ey + 2 * sc)
+            ctx.fill()
     if expr in ('scared', 'worried', 'tired') and expr != 'worried':
         ctx.set_source_rgba(0.55, 0.8, 1.0, 0.9)
         ctx.move_to(-8 * sc, -10 * sc)
@@ -493,3 +555,50 @@ def draw_face(ctx, ch, r, sc, expr, mouth, blink, look):
     if expr == 'laugh' or expr == 'happy':
         ctx.set_source_rgba(1, 0.45, 0.45, 0.35)
         ctx.arc(12 * sc, 4 * sc, 3.4 * sc, 0, 2 * math.pi); ctx.fill()
+
+
+def draw_cat(ctx, x, y, scale, facing, t, moving, color='#f0a040', expr='neutral', phase=0.0):
+    """Side-view cat. y = ground."""
+    c = hexc(color)
+    dark = _darken(c, 0.75)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(scale * facing, scale)
+    bob = abs(math.sin(t * 9 + phase)) * 2 if moving else math.sin(t * 2 + phase) * 0.6
+    # tail
+    ctx.set_source_rgba(*c); ctx.set_line_width(5); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    sw = math.sin(t * 3 + phase) * 6
+    ctx.move_to(-26, -26 - bob); ctx.curve_to(-44, -30, -46 + sw, -52, -36 + sw, -62); ctx.stroke()
+    # legs
+    for i, lx in enumerate((-18, -10, 12, 20)):
+        sh = (6 * math.sin(t * 9 + phase + i * 1.7)) if moving else 0
+        ctx.set_source_rgba(*(dark if i % 2 == 0 else c)); ctx.set_line_width(4.5)
+        ctx.move_to(lx, -20 - bob); ctx.line_to(lx + sh, -2); ctx.stroke()
+    # body
+    ctx.set_source_rgba(*c)
+    ctx.save(); ctx.translate(0, -27 - bob); ctx.scale(1, 0.55); ctx.arc(0, 0, 29, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+    ctx.set_source_rgba(*dark); ctx.set_line_width(2.5)
+    for k in range(3):
+        ctx.move_to(-12 + k * 9, -40 - bob); ctx.line_to(-8 + k * 9, -30 - bob)
+    ctx.stroke()
+    # head
+    hx, hy = 28, -44 - bob
+    ctx.set_source_rgba(*c)
+    ctx.arc(hx, hy, 13, 0, 2 * math.pi); ctx.fill()
+    for ex in (-1, 1):
+        ctx.move_to(hx + ex * 4 - 6, hy - 9); ctx.line_to(hx + ex * 4 - 2 + ex * 6, hy - 22); ctx.line_to(hx + ex * 8 + 2, hy - 8)
+        ctx.close_path(); ctx.fill()
+    ctx.set_source_rgba(0.1, 0.1, 0.1, 1)
+    if expr == 'hiss':
+        ctx.set_line_width(1.6)
+        ctx.move_to(hx + 2, hy - 5); ctx.line_to(hx + 7, hy - 2); ctx.stroke()
+        ctx.arc(hx + 9, hy + 5, 3, 0, 2 * math.pi); ctx.fill()
+    else:
+        ctx.arc(hx + 5, hy - 2, 1.9, 0, 2 * math.pi); ctx.fill()
+        ctx.arc(hx + 11, hy - 2, 1.9, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(1, 0.5, 0.55, 1); ctx.arc(hx + 12, hy + 3, 1.8, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgba(0.2, 0.2, 0.2, 0.8); ctx.set_line_width(0.9)
+    for k in (-2, 0, 2):
+        ctx.move_to(hx + 12, hy + 4); ctx.line_to(hx + 24, hy + 3 + k * 2)
+    ctx.stroke()
+    ctx.restore()
