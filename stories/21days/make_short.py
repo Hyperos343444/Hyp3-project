@@ -28,10 +28,10 @@ def overlay(path, hook, series):
     im.save(path)
 
 
-def endcard(path, thumb, series):
+def endcard(path, thumb, series, question='อยากรู้ว่าทีมนี้จะไปถึงไหน?'):
     im = Image.new('RGB', (1080, 1920), (16, 12, 30))
     d = ImageDraw.Draw(im)
-    centered(d, 430, 'อยากรู้ว่าทีมนี้จะไปถึงไหน?', font(64), '#ffffff')
+    centered(d, 430, question, font(64), '#ffffff')
     t = Image.open(thumb).convert('RGB').resize((960, 540))
     im.paste(t, (60, 600))
     centered(d, 1200, 'ดูคลิปเต็มได้ที่ช่อง', font(66), '#ffffff')
@@ -40,12 +40,12 @@ def endcard(path, thumb, series):
     im.save(path)
 
 
-def main(src, thumb, out, work, segs, hook, series, end_audio):
+def main(src, thumb, out, work, segs, hook, series, end_audio, question='อยากรู้ว่าทีมนี้จะไปถึงไหน?'):
     os.makedirs(work, exist_ok=True)
     ov = os.path.join(work, 'overlay.png')
     ec = os.path.join(work, 'endcard.png')
     overlay(ov, hook, series)
-    endcard(ec, thumb, series)
+    endcard(ec, thumb, series, question)
     parts = []
     for i, (a, b) in enumerate(segs):
         p = os.path.join(work, f'seg{i}.mp4')
