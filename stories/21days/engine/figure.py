@@ -384,6 +384,15 @@ def draw_head(ctx, ch, c, ang, sc, expr, mouth, blink, look):
         ctx.arc(0, -1 * sc, r * 1.05, math.pi * 0.95, math.pi * 2.0)
         ctx.curve_to(r * 1.1, -r * 0.1, r * 0.4, -r * 0.7, -r * 0.1, -r * 0.55)
         ctx.close_path(); ctx.fill()
+    elif hair == 'fedora':
+        ctx.set_source_rgba(*hexc('#3a2a1e'))
+        ctx.save(); ctx.translate(0, -r * 0.72); ctx.scale(1, 0.22)
+        ctx.arc(0, 0, r * 1.55, 0, 2 * math.pi); ctx.restore(); ctx.fill()
+        ctx.move_to(-r * 0.85, -r * 0.72); ctx.line_to(-r * 0.75, -r * 1.55)
+        ctx.curve_to(-r * 0.2, -r * 1.75, r * 0.3, -r * 1.45, r * 0.8, -r * 1.6)
+        ctx.line_to(r * 0.85, -r * 0.72); ctx.close_path(); ctx.fill()
+        ctx.set_source_rgba(*hexc('#9b2c2c'))
+        ctx.rectangle(-r * 0.83, -r * 1.02, r * 1.66, r * 0.26); ctx.fill()
     elif hair == 'cap':
         ctx.set_source_rgba(*hexc('#c23a2a'))
         ctx.arc(0, -7 * sc, r * 0.98, math.pi * 1.0, math.pi * 2.0)

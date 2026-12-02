@@ -26,6 +26,10 @@ CHARS = {
                  torso_w=1.08, tracksuit=True, whistle=True, voice=('th-TH-NiwatNeural', -14, -10),
                  color='#ffd76a'),
     # extras
+    'detective': dict(name='นักสืบ', role='', shirt='#7a5a3c', hair='fedora', scale=1.0, torso_w=1.15,
+                      tracksuit=True, voice=('th-TH-NiwatNeural', -10, 0), color='#e0b070'),
+    'girl': dict(name='ฝน', role='', shirt='#e05a8a', hair='messy', scale=0.95, torso_w=0.95,
+                 voice=('th-TH-NiwatNeural', 40, 0), color='#ff9ab8'),
     'student1': dict(name='นักเรียน', role='', shirt='#d9d9d9', hair='short', scale=0.98, torso_w=1.0,
                      voice=('th-TH-NiwatNeural', 10, 0), color='#dddddd'),
 }
