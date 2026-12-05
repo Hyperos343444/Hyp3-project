@@ -25,6 +25,17 @@ CHARS = {
     'phop': dict(name='ครูภพ', role='โค้ช / ครูพละ', shirt='#1f2f57', hair='cap', scale=1.1,
                  torso_w=1.08, tracksuit=True, whistle=True, voice=('th-TH-NiwatNeural', -14, -10),
                  color='#ffd76a'),
+    # ---- EP.2 seniors (ม.6) — yellow shirts
+    'pete': dict(name='พี่พีท', role='กัปตันทีม ม.6', shirt='#e8c330', hair='spiky', scale=1.12, torso_w=1.15,
+                 voice=('th-TH-NiwatNeural', -8, 6), color='#ffe066'),
+    'sr1': dict(name='รุ่นพี่', role='', shirt='#e8c330', hair='buzz', scale=1.1, torso_w=1.2,
+                voice=('th-TH-NiwatNeural', -4, 4), color='#ffe066'),
+    'sr2': dict(name='รุ่นพี่', role='', shirt='#e8c330', hair='short', scale=1.08, torso_w=1.0,
+                voice=('th-TH-NiwatNeural', -4, 4), color='#ffe066'),
+    'sr3': dict(name='รุ่นพี่', role='', shirt='#e8c330', hair='messy', scale=1.1, torso_w=1.05,
+                voice=('th-TH-NiwatNeural', -4, 4), color='#ffe066'),
+    'sr4': dict(name='รุ่นพี่', role='', shirt='#e8c330', hair='short', scale=1.13, torso_w=1.25, gloves=True,
+                voice=('th-TH-NiwatNeural', -4, 4), color='#ffe066'),
     # ---- story 2: ใครกินข้าวกล่องของฝน?
     'ton': dict(name='ต้น', role='นักสืบประจำห้อง (ที่ไม่มีใครแต่งตั้ง)', shirt='#8a6a46', hair='fedora', scale=0.92,
                 torso_w=1.0, voice=('en-US-BrianMultilingualNeural', 0, -2), color='#e8c07a'),

@@ -52,6 +52,7 @@ POSES = {
     'broom': P(shR=40, elR=40, shL=55, elL=30, lean=6),
     'cry': P(lean=12, shL=40, elL=135, shR=45, elR=130, head=22),
     'kneel': P(lean=10, hipL=12, kneeL=100, hipR=75, kneeR=78, shL=30, elL=20, shR=38, elR=15, head=24),
+    'sit_ground_sad': P(lean=28, hipL=105, kneeL=145, hipR=100, kneeR=140, shL=55, elL=25, shR=58, elR=22, head=30),
     'shy': P(shL=20, elL=95, shR=25, elR=100, head=15),
 }
 
